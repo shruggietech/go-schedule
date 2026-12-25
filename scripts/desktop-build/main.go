@@ -90,7 +90,7 @@ func build(root, v, extra string, args []string, run func([]string) error) (retE
 		return err
 	}
 	flags := strings.TrimSpace(extra + " -X github.com/shruggietech/go-schedule/v2/internal/buildinfo.Version=" + v)
-	command := []string{"run", "github.com/wailsapp/wails/v2/cmd/wails@v2.17.1", "build", "-ldflags", flags}
+	command := []string{"run", "github.com/wailsapp/wails/v2/cmd/wails@v2.17.2", "build", "-ldflags", flags}
 	return run(append(command, args...))
 }
 func main() {

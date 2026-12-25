@@ -6,7 +6,7 @@ GO        ?= go
 SH        ?= sh
 VERSION   ?= 0.0.1-dev
 LDFLAGS   ?=
-WAILS_VERSION = v2.17.1
+WAILS_VERSION = v2.17.2
 
 .PHONY: all verify fmt fmt-check vet lint test test-race test-gui cover docs-check automation-check bench build build-daemon build-cli build-gui tidy clean
 

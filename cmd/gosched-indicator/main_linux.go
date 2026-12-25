@@ -82,7 +82,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	i := &indicator{tray: systray.New(), ctx: ctx}
+	tray, err := systray.New(nil)
+	if err != nil {
+		return fmt.Errorf("create session indicator: %w", err)
+	}
+	i := &indicator{tray: tray, ctx: ctx}
 	i.monitor = desktopcontrol.NewMonitor(func(checkCtx context.Context) error {
 		_, healthErr := local.Health(checkCtx)
 		return healthErr

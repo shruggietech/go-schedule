@@ -36,6 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - 2026-11-10 (S145): extend the existing delivery lifecycle with explicit actual/no-start settlement, separate success/recovery/cleanup identities and schema 26. Preserve omitted versus empty recovery policy across full authoring and conditional portable v4, retaining base v3 compatibility. Coalesce completion progress in the existing engine event loop and validate entry-to-owned-destination causal edges, allowing finite task reuse while rejecting automatic cascades. Retain current admission/cancellation ownership, future-only edits, non-mutating obsolete-state refusal and the external-command crash boundary; release and historical comparison bytes remain unchanged.
 
+- 2026-12-25 (#503) Adopt Go 1.27 for the updated systray dependency and align both Go modules on SQLite 1.63.0, libc 1.80.1 and x/sys 0.51.0. Match the Wails CLI to runtime 2.17.2, regenerate the remote client and combine jsdom 31 with the frontend and site updates to resolve the npm audit findings (#482, #483, #486, #496, #498, #501, #502).
+
 ### Changed
 
 - Reconcile current README, first-task, installation, desktop and website discovery with public v2.0.3, including the corrected Windows version identity. Preserve tagged release notes, comparison/review and earlier release bytes (S142, #462).
