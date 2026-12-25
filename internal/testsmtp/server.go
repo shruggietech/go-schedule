@@ -136,8 +136,7 @@ func (s *Server) Close() error {
 	if errors.Is(err, smtp.ErrServerClosed) {
 		err = nil
 	}
-	<-s.done
-	return err
+	return errors.Join(err, <-s.done)
 }
 
 type session struct {

@@ -183,9 +183,9 @@ func enginePolicy(ctx context.Context, name string) execution {
 		case <-e.Ready():
 		case <-ctx.Done():
 			cancel()
-			<-done
+			stopErr := <-done
 			_ = st.Close()
-			return policyResult(observations, false, ctx.Err())
+			return policyResult(observations, false, workerCancellation(ctx.Err(), stopErr))
 		}
 		if name != "catchup-startup" {
 			err = e.RunNow(task.ID)
@@ -295,8 +295,8 @@ func oneOffPolicy(ctx context.Context) execution {
 	case <-e.Ready():
 	case <-ctx.Done():
 		cancel()
-		<-done
-		return policyResult(nil, false, ctx.Err())
+		stopErr := <-done
+		return policyResult(nil, false, workerCancellation(ctx.Err(), stopErr))
 	}
 	err = waitUntil(ctx, func() bool { return clk.Waiters() > 0 })
 	if err == nil {
@@ -323,4 +323,11 @@ func oneOffPolicy(ctx context.Context) execution {
 	runs, readErr := st.ListRuns(task.ID, 0)
 	stored, taskErr := st.GetTask(task.ID)
 	return policyResult(map[string]any{"expected_at": at, "task": stored, "runs": runs}, len(runs) == 1 && stored.State == domain.TaskCompleted, errors.Join(err, stopErr, readErr, taskErr))
+}
+
+func workerCancellation(cause, stopErr error) error {
+	if stopErr == nil || errors.Is(stopErr, cause) {
+		return cause
+	}
+	return errors.Join(cause, stopErr)
 }

@@ -109,10 +109,12 @@ func TestExecutorCancellationHelper(t *testing.T) {
 		}
 		os.Exit(0)
 	}
+	if _, err := fmt.Fprintln(os.Stdout, "partial-output"); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "ready"), []byte(fmt.Sprint(os.Getpid())), 0600); err != nil {
 		t.Fatal(err)
 	}
-	fmt.Fprintln(os.Stdout, "partial-output")
 	deadline := time.NewTimer(3 * time.Second)
 	defer deadline.Stop()
 	ticker := time.NewTicker(10 * time.Millisecond)

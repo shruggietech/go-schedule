@@ -224,8 +224,13 @@ func runDaemon(ctx context.Context, cfg config.Config, configPath string) error 
 		defer cancel()
 		mcpErr := mcpHTTP.Shutdown(shutdownCtx)
 		err := srv.Shutdown(shutdownCtx)
-		<-engErr // wait for engine to drain in-flight runs
-		<-notifyErr
+		// Both workers normally return the canceled context after draining.
+		if drainErr := <-engErr; drainErr != nil && !errors.Is(drainErr, ctx.Err()) {
+			log.Warn("engine stopped during shutdown", "error", drainErr)
+		}
+		if drainErr := <-notifyErr; drainErr != nil && !errors.Is(drainErr, ctx.Err()) {
+			log.Warn("notification dispatcher stopped during shutdown", "error", drainErr)
+		}
 		return errors.Join(mcpErr, err)
 	case err := <-serveErr:
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
