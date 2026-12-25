@@ -118,8 +118,8 @@ func (s *session) watcherRecovery(ctx context.Context) execution {
 	case <-manager.Ready():
 	case <-ctx.Done():
 		cancel()
-		<-done
-		return policyResult(nil, false, ctx.Err())
+		stopErr := <-done
+		return policyResult(nil, false, workerCancellation(ctx.Err(), stopErr))
 	}
 	initial := manager.Health(definition.ID)
 	err := os.Mkdir(root, 0700)

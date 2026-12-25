@@ -190,7 +190,9 @@ func (e *Engine) Start(ctx context.Context) error {
 				timer.Stop()
 			}
 			e.runWG.Wait()
-			<-watchDone
+			if err := <-watchDone; err != nil {
+				e.log.Warn("engine: watcher stopped during shutdown", "err", err)
+			}
 			return ctx.Err()
 		case <-e.reload:
 			if timer != nil {
