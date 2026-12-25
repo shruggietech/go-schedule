@@ -172,7 +172,7 @@ This exists because an empty port list is otherwise ambiguous, and the two readi
 
 ## What gets recorded
 
-The unreleased S128 helpers initialize the complete shared metrics format 4 directly: metadata, heartbeat, snapshot, address and port tables. Both writers may use the same current-format database. Historical formats 2/3, foreign and partial layouts are refused before conversion or metadata overwrite. Select a new empty path or explicitly reset disposable development state after stopping its writers. The historical [original data model](https://github.com/shruggietech/go-schedule/blob/main/specs/006-maintainer-test-scripts/data-model.md) records its earlier design.
+The helpers initialize the complete shared metrics format 4 directly: metadata, heartbeat, snapshot, address and port tables. Both writers may use the same current-format database. Historical formats 2/3, foreign and partial layouts are refused before conversion or metadata overwrite. Select a new empty path or explicitly reset disposable development state after stopping its writers. The historical [original data model](https://github.com/shruggietech/go-schedule/blob/main/specs/006-maintainer-test-scripts/data-model.md) records its earlier design.
 
 `heartbeat.db` holds one `beat` row per completed run, carrying start and finish moments (both, so overlap is decidable rather than guessed), session and sequence, expected moment with its source and the resulting drift, exit code and outcome.
 

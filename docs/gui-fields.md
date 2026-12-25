@@ -33,13 +33,13 @@ The **Create task** dialog contains labeled task fields, **Timing**, and collaps
 
 For a supplied script, input, exact run inspection and same-task failure recovery, follow [Your first useful task](first-task.md). CLI add with a complete command and schedule activates the task immediately; new desktop tasks are saved inactive.
 
-## Cancel an active run (Unreleased S143)
+## Cancel an active run (v2.1.0)
 
 Open an active execution's exact **Run details** in **Activity**, then choose **Cancel run**. The action targets the displayed Run ID and daemon installation identity. It is available only for a connected, current target with Operate authority and advertised `run-cancellation` support. Canceling one execution leaves other runs and the task's scheduling definition alone.
 
 The pane distinguishes a cancellation request from actual termination and shows cleanup failure or an uncertain response explicitly. It refreshes the exact run for up to eight seconds after admission; expiry leaves termination unconfirmed with **Refresh** available. Refresh preserves the selected exact record even after it leaves the bounded recent list. Final outcomes display **Canceled** or **Cancellation failed**, alongside the native exit result and captured output. A natural completion already observed by the daemon keeps its outcome.
 
-This control is in S143 source, not public v2.0.3 packages. An older daemon without the capability requires an upgrade. Local and remote connection compatibility follows the daemon's supported API versions rather than rejecting every product version above v1.
+Cancellation requires a daemon with the active-run cancellation capability. Local and remote connection compatibility follows the daemon's supported API versions rather than rejecting every product version above v1.
 
 ## At a glance
 
@@ -257,7 +257,7 @@ Notifications offers a transport selector when creating a channel. Transport is 
 
 The form labels each control for keyboard and assistive-technology access. Switching back to webhook clears draft SMTP credentials. Delivery details identify SMTP transport, numeric status and recipient outcomes; uncertain submission carries duplicate-risk text. See [Notifications](notifications.md) for validation and retry behavior.
 
-## Parallel joins in Automation (Unreleased S144)
+## Parallel joins in Automation (v2.1.0)
 
 Automation uses the selected connected local or remote target. Parallel join controls require advertised `parallel-joins` support; a compatible target without it retains its existing supported Automation definitions without calls to unsupported join endpoints. The full workspace includes existing chains and other automation definitions. Read-only users can inspect current definitions and instances; Manage authority is required to create, edit or delete them. The page identifies the selected connection and daemon installation identity, and switching targets clears old selections and prevents late results from mutating the new target's view.
 
@@ -267,7 +267,7 @@ Select a block to inspect exact instances and branch/delivery/Run IDs, outstandi
 
 Before an existing parallel join opens for editing, the desktop loads its complete writable configuration under current Manage authority. Workspace cards remain bounded observations; their clipped labels are never copied into a writable draft. Full Unicode names and every branch page are retained. Saving sends only actual changes against a fresh complete revision, so changing a target preserves untouched names and branch data. A failed or late full load leaves the editor closed with its authored error; stale saves retain the existing refresh/explicit-overwrite choice.
 
-## Recovery and cleanup in a parallel block (Unreleased S145)
+## Recovery and cleanup in a parallel block (v2.1.0)
 
 A selected daemon advertising parallel-join-recovery enables optional recovery and cleanup controls alongside the existing successful target. A base-only compatible daemon retains ordinary join authoring and inspection.
 

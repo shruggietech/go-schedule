@@ -11,7 +11,7 @@ nav_order: 7.5
 
 go-schedule provides optional local Model Context Protocol access for inspecting scheduler state and, after explicit opt-in, operating existing tasks or managing bounded automation definitions. The preferred stdio mode starts only when an MCP host launches `gosched mcp serve`, communicates through standard input and standard output, and opens no network listener. Clients that cannot launch stdio can use a separately enabled authenticated endpoint bound only to numeric IPv4 loopback. The daemon must already be running, and the account controlling either mode must already have access to its Unix socket or Windows named pipe.
 
-S143 source adds the active-runs resource and cancellation tool described below. These are not in public v2.0.3, which exposes five resources, four continuation templates, three Operate tools and nine Manage tools.
+In v2.1.0, agents can observe active runs and parallel joins. Cancellation requires Operate or Manage authority. Editing join definitions requires Manage authority.
 
 ## Add it to Codex
 
@@ -113,9 +113,9 @@ Existing remote grants can be narrowed from Manage to Operate or Observe, from O
 | `goschedule://schedules/upcoming` | Upcoming schedule projections without executable or raw recurrence configuration. |
 | `goschedule://alerts/recent` | Recent bounded alert evidence. |
 | `goschedule://runs/recent` | Recent bounded run evidence and output excerpts. |
-| `goschedule://joins/definitions` | Bounded parallel block definitions with branch counts and nested continuation (Unreleased S144). |
-| `goschedule://joins/instances` | Exact entry-owned contributions, native Run IDs, target admission and blocked/resolved reasons (Unreleased S144). |
-| `goschedule://runs/active` | Exact active Run IDs, task IDs, lifecycle times, trigger kind and authored cancellation guidance, without output or execution inputs (Unreleased S143). |
+| `goschedule://joins/definitions` | Bounded parallel block definitions with branch counts and nested continuation (v2.1.0). |
+| `goschedule://joins/instances` | Exact entry-owned contributions, native Run IDs, target admission and blocked/resolved reasons (v2.1.0). |
+| `goschedule://runs/active` | Exact active Run IDs, task IDs, lifecycle times, trigger kind and authored cancellation guidance, without output or execution inputs (v2.1.0). |
 
 Collections contain at most 100 records per page and provide an opaque continuation URI when another page is available. Persisted collections request only that page plus one lookahead record. Active runs are paged from the daemon's current in-memory execution snapshot. One output excerpt is capped at 8 KiB. Other user-controlled text is capped at 2 KiB. Truncation is explicit for every bounded field. Task and schedule reads use an allowlisted SQLite projection that never loads execution inputs, while run output and alert messages are clipped in SQLite before they enter daemon memory or cross IPC.
 
@@ -135,13 +135,13 @@ Every Operate result has a stable schema version, permission, operation, daemon 
 
 The runtime session remembers a bounded set of request IDs for ten minutes. Repeating the same request ID with the same operation and target returns the first result without another mutation. Reusing it for another operation or target is rejected. This in-memory retry boundary ends with the MCP process or localhost listener, so callers must still reconcile uncertain outcomes rather than replaying blindly after a restart.
 
-## Cancel an exact active run (Unreleased S143)
+## Cancel an exact active run (v2.1.0)
 
 Read `goschedule://runs/active` to obtain the exact Run ID without accessing raw output or execution inputs. Pages contain at most 100 records, use opaque continuation URIs, and may change as executions finish. An unavailable active observation returns an error rather than substituting persisted history. Other user-controlled text retains the existing bounds; failure guidance is authored text, not raw process errors.
 
 Call `runs_cancel` with the selected `daemon_id`, exact `run_id`, and new `request_id`. Operate authority is required; current revocation and request-ID deduplication checks remain in force. An accepted cancellation contains its API acknowledgement, which may still be `requested`; it does not establish termination. Re-read active or recent run evidence to reconcile the outcome. An already-finished target preserves its actual outcome. Uncertain responses require observation before any deliberate retry. Canceling a run leaves its task and other runs alone.
 
-The sixth resource and fourth Operate tool are S143 source additions and are not included in public v2.0.3. Current S143 Manage sessions expose ten tools (four operations plus six definition families). Older daemons without cancellation support reject the operation explicitly.
+Older daemons without cancellation support reject the operation explicitly.
 
 ## Manage results, deletes, and compatibility
 
@@ -177,15 +177,15 @@ Protocol messages are written only to stdout. Startup or runtime diagnostics use
 
 For localhost HTTP, first run `gosched mcp http status`. A disabled result after restart is expected. An unavailable-port error means another process owns the selected port; disable any old endpoint or choose another port. `401 Unauthorized` means the client omitted the current one-time credential or retained a value from before rotation or restart. `403 Forbidden` means Host, Origin, or current actor authority did not satisfy the active policy. Do not weaken those checks by using `localhost`, a wildcard origin, a proxy, or a forwarded Host.
 
-## Parallel join authoring and observation (Unreleased S144)
+## Parallel join authoring and observation (v2.1.0)
 
-Current source advertises eight resources, eleven templates and eleven tools in Manage mode (four Operate tools and seven definition families). Public v2.0.3 retains its published interface. The new `joins_manage` family creates, updates or deletes one definition using named branch slots and existing task references, current Manage authority, exact daemon identity and the existing bounded request-ID result contract. It does not launch arbitrary commands or replay an uncertain mutation.
+Version 2.1.0 advertises eight resources, eleven templates and eleven tools in Manage mode (four Operate tools and seven definition families). The new `joins_manage` family creates, updates or deletes one definition using named branch slots and existing task references, current Manage authority, exact daemon identity and the existing bounded request-ID result contract. It does not launch arbitrary commands or replay an uncertain mutation.
 
 Read `goschedule://joins/definitions` and `goschedule://joins/instances`, their opaque collection continuation URIs, or exact templates `goschedule://joins/definitions/{id}` and `goschedule://joins/instances/{id}`. Each exact object exposes `branches_next_uri` when its nested branches continue through `/{id}/branches/{cursor}`. Follow both outer and nested continuations; an omitted branch is never evidence of success. Reads are bounded at the shared API/SQLite projection and exclude command, environment, stdin, run-as and raw output fields.
 
 Slots referencing one task have separate invocation/delivery/Run identities. Only required successful invocations from the same entry instance permit one target admission. Observe waiting/blocked/resolved state and actual native results before using the existing exact-run cancellation tool. Editing a definition affects future instances, and deleting it resolves outstanding decisions without claiming already-started native work terminated.
 
-## Correlated recovery and cleanup (Unreleased S145)
+## Correlated recovery and cleanup (v2.1.0)
 
 joins_manage adds optional recovery_task_id, recovery_on and cleanup_task_id to create/update. Omitted causes default to failure for a configured recovery task; [] deliberately matches none, and empty supplied optional IDs clear them on update. Supported causes are failure, canceled, skipped and not_started. Existing Manage authority, exact daemon binding, confirmation policy, request-ID fingerprint and uncertainty handling remain unchanged.
 

@@ -17,7 +17,7 @@ The Wails desktop stores one durable appearance choice for the current user:
 
 Changes are saved immediately in the versioned Wails preference file beneath the current user's configuration directory at `go-schedule/desktop/preferences.json`. **Restore desktop defaults** resets the current desktop preference document, returning appearance to System and desktop popups to disabled. It does not alter scheduler configuration, tasks, history, logs, or external files.
 
-The unreleased S128 source reads only the current version-1 preference document. An absent file uses System appearance and disabled desktop popups. It does not discover or import Fyne preferences and exposes no transition metadata. Invalid current preferences produce an actionable error without replacing the file; an explicit **Restore desktop defaults** or `gosched preferences reset --scope all` repairs it. Unknown JSON fields are ignored without interpreting retired metadata.
+The application reads only the current version-1 preference document. An absent file uses System appearance and disabled desktop popups. It does not discover or import Fyne preferences and exposes no transition metadata. Invalid current preferences produce an actionable error without replacing the file; an explicit **Restore desktop defaults** or `gosched preferences reset --scope all` repairs it. Unknown JSON fields are ignored without interpreting retired metadata.
 
 ## Application storage
 

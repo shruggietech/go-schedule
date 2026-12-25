@@ -43,7 +43,7 @@ The [daemon identity lifecycle](daemon-identity.md) defines stable installation 
 
 The current manifest reports local API `v1`, no remote API version, and `local_only` operating mode. It excludes hostnames, network addresses, storage paths, accounts, environment values, commands, credentials, trigger keys, scheduler records, and lifecycle timestamps. A stale reset confirmation returns `409 conflict`; invalid names and malformed requests return `400 validation_failed`; neither failure mutates state. `GET /v1/health` remains unchanged.
 
-## Exact active-run cancellation (Unreleased S143)
+## Exact active-run cancellation (v2.1.0)
 
 A scheduler that implements cancellation advertises `run-cancellation` in its manifest. Desktop connection compatibility uses advertised API `v1`, including v2.x products, alongside the existing health, identity and actor checks; the product version is not an API-major allowlist.
 
@@ -57,7 +57,7 @@ A scheduler that implements cancellation advertises `run-cancellation` in its ma
 | `409` | The record is a non-executable queued, skipped or catch-up marker. |
 | `401` / `403` | Existing authentication or actor-authority failure. |
 
-Active observations expose `cancellation_status: requested|failed` and bounded operator guidance in `cancellation_error`. These fields are transient, not additional SQLite columns. Final `canceled` and `cancellation_failed` outcomes persist through native run history (introduced in schema 24) with timestamps, actual native exit result and bounded output. A cleanup deadline does not release unreaped work or claim a terminal result. Existing natural completion wins once observed; completion chains and outbound failure/recovery policies ignore cancellation outcomes. See [CLI cancellation](cli.md#runs-cancel-run_id-unreleased-s143) for the owned process-tree boundary. Published v2.0.3 does not include this endpoint.
+Active observations expose `cancellation_status: requested|failed` and bounded operator guidance in `cancellation_error`. These fields are transient, not additional SQLite columns. Final `canceled` and `cancellation_failed` outcomes persist through native run history (introduced in schema 24) with timestamps, actual native exit result and bounded output. A cleanup deadline does not release unreaped work or claim a terminal result. Existing natural completion wins once observed; completion chains and outbound failure/recovery policies ignore cancellation outcomes. See [CLI cancellation](cli.md#runs-cancel-run_id-v210) for the owned process-tree boundary.
 
 ## Bounded system summary
 
@@ -211,7 +211,7 @@ The optional network API is a separate allowlisted adapter under `/api/v1`; it d
 
 The enrollment request is `POST /api/v1/enroll` with JSON fields `pairing_id`, `phrase`, and `daemon_id`. Successful exchange returns the bearer token exactly once. Authentication failures use `401 unauthorized`, browser-origin requests use `403 origin_rejected`, unknown or deliberately excluded routes use `404 not_found`, and rate limits use `429 rate_limited` with `Retry-After: 1`.
 
-## SMTP notification contracts (Unreleased S111)
+## SMTP notification contracts
 
 Notification routes are also available under `/api/v1` on an authenticated remote listener, with the operation identities and capabilities in the generated remote OpenAPI contract. Reads require Observe, channel/policy mutations Manage, test delivery Operate, and credential rotation Enroll. A settings change that retargets stored credentials also requires Enroll. Mutation requests are not automatically replayed by the remote client.
 
@@ -238,7 +238,7 @@ The `smtp_auth` input is optional and write-only. A channel read exposes `smtp` 
 
 Delivery responses add transport `kind`, frozen `smtp` settings and `recipients`, whose entries contain `address`, `state`, `code` and `diagnostic`. Accepted recipients are excluded from retries. Unconfirmed interrupted submissions are reported as uncertain with duplicate-risk guidance. See [Notifications](notifications.md) for shared validation, lifecycle and retry semantics.
 
-## Correlated parallel joins (Unreleased S144)
+## Correlated parallel joins (v2.1.0)
 
 The manifest advertises `parallel-joins`. Local `/v1/joins` and remote `/api/v1/joins` support GET/POST; `/joins/{id}` supports GET/PATCH/DELETE. Definition inputs are `name`, `entry_task_id`, `target_task_id` and `branches`, an array of named task slots with optional stable `id`. Inputs reject unknown fields. PATCH may include `expected_updated_at`; a stale revision returns 409 without overwriting the definition. Reads require Observe and mutations require Manage, use the shared mutation audit, and are never retried automatically. Existing completion-chain CRUD is also exposed through the remote allowlist so Automation can load its full workspace.
 
@@ -246,15 +246,15 @@ GET `/join-instances` filters by `join_id`, `entry_run_id` and `state`. Both def
 
 One successful entry run owns one immutable instance snapshot, with separate slot, invocation, delivery and native Run IDs even when task references repeat. Run observations add `delivery_id`, `join_instance_id`, `join_branch_id` (the runtime invocation identity) and `join_role` (branch, target, recovery or cleanup). Instance state is waiting, target_pending, recovery_pending, cleanup_pending, completed, blocked or resolved; a delivery claim alone is not native execution. Exact live run metadata is merged by delivery identity, and persisted terminal results win. Observations exclude execution configuration and raw output.
 
-All exact branch successes create one durable target admission. Actual admission rechecks current task/group eligibility, relationship state and overlap policy, including queued work. Without recovery/cleanup options, failure or deliberate cancellation blocks the affected instance without an implicit sibling cancellation policy. Edits apply to future instances; deleting a definition or referenced task resolves outstanding decisions while actual already-started work remains attributable. Current schema 26 stores join definitions and execution state; repeated completion observations are idempotent, and restart retains the existing at-least-once external-command boundary. The source capability is not present in public v2.0.3.
+All exact branch successes create one durable target admission. Actual admission rechecks current task/group eligibility, relationship state and overlap policy, including queued work. Without recovery/cleanup options, failure or deliberate cancellation blocks the affected instance without an implicit sibling cancellation policy. Edits apply to future instances; deleting a definition or referenced task resolves outstanding decisions while actual already-started work remains attributable. Current schema 26 stores join definitions and execution state; repeated completion observations are idempotent, and restart retains the existing at-least-once external-command boundary.
 
-## Complete join authoring data (Unreleased S144)
+## Complete join authoring data (v2.1.0)
 
 GET `/v1/joins/{id}/definition` (remote `/api/v1/joins/{id}/definition`) provides a complete writable configuration snapshot for editing. It requires Manage authority, records a privileged read in the shared audit, and is retry-safe. It returns exact join/branch names and IDs, task references, revision and branch paging metadata. Task display labels and runtime records are omitted. `branch_offset` and `branch_limit` retain the ordinary 0/100 defaults and 1 through 1000 branch limit. Clients assemble pages only while `updated_at` remains unchanged.
 
 Ordinary join list/detail and MCP/runtime observations keep their existing text and row bounds. The desktop loads the authoring view before opening an edit form, compares a draft with a fresh complete definition and sends only changed fields with its revision precondition. An unrelated edit therefore preserves accepted long Unicode names and unchanged branch data. Failed, late or mixed-revision loads cannot create a writable incomplete draft. Join create/update now accept one strict JSON document within the existing 2 MiB configuration-operation budget on local and remote transports; unknown fields, trailing values and oversize inputs remain explicit errors, and remote MIME/authentication/audit checks remain in force. No per-name length ban is added.
 
-## Recovery and cleanup fields (Unreleased S145)
+## Recovery and cleanup fields (v2.1.0)
 
 The additional parallel-join-recovery capability covers optional recovery and cleanup. Existing join create/PATCH endpoints add recovery_task_id, recovery_on and cleanup_task_id. PATCH empty optional IDs clear them. An omitted recovery_on defaults to ["failure"] when recovery is configured; an explicit [] means no matching cause. Clearing recovery with no explicit condition patch clears its old policy. Known repeated causes normalize to one canonical ordered set; unknown causes and nonempty causes without a recovery task are rejected.
 

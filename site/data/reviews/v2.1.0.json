@@ -1,0 +1,20 @@
+{
+  "tag": "v2.1.0",
+  "source_ref": "refs/tags/v2.1.0",
+  "reviewed_at": "2026-12-25",
+  "dataset_sha256": "a34b0d6a18c11331b60a485d797ca3d28b7f03922c97fca79fbd47d09bc8142a",
+  "changelog_sha256": "c272e06034b60189f511adc3a2448221db03f397a5832a2a7d5733714407c4e3",
+  "notes_sha256": "52905f742fdc6d33c49e547e59fea8f4f36e304d18e27b44b68ee5be3d78405b",
+  "decisions": {
+    "scheduling": "no-change",
+    "events": "no-change",
+    "dependencies": "changed",
+    "interfaces": "changed",
+    "remote": "changed",
+    "observability": "changed",
+    "access": "no-change",
+    "mcp": "changed",
+    "highavailability": "no-change",
+    "license": "no-change"
+  }
+}
