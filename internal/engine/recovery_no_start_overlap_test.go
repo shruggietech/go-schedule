@@ -29,8 +29,9 @@ func (r *noStartPublicationRunner) Run(_ context.Context, task domain.Task, sf t
 }
 
 func TestS145NoStartPublicationRetiresRejectedReservationBeforeCleanup(t *testing.T) {
-	for _, boundary := range []string{"worker", "queue", "unreserved_other_active"} {
+	for _, boundary := range []string{"worker", "queue", "queue_disabled", "unreserved_other_active"} {
 		t.Run(boundary, func(t *testing.T) {
+			queued := boundary == "queue" || boundary == "queue_disabled"
 			st, err := store.Open(":memory:")
 			if err != nil {
 				t.Fatal(err)
@@ -40,7 +41,7 @@ func TestS145NoStartPublicationRetiresRejectedReservationBeforeCleanup(t *testin
 			branch := setupTask(t, st, domain.OverlapAllowConcurrent)
 			target := setupTask(t, st, domain.OverlapAllowConcurrent)
 			policy := domain.OverlapSkip
-			if boundary == "queue" {
+			if queued {
 				policy = domain.OverlapQueueOne
 			}
 			shared := setupTask(t, st, policy)
@@ -64,7 +65,20 @@ func TestS145NoStartPublicationRetiresRejectedReservationBeforeCleanup(t *testin
 				}
 			}
 			runner := &noStartPublicationRunner{sharedID: shared.ID, branchID: branch.ID, manualStarted: make(chan struct{}, 1), manualRelease: make(chan struct{})}
+			recoveryQueued := make(chan struct{})
+			resumeDrain := make(chan struct{})
 			e, stop := startCompletionEngine(t, st, runner, func(e *Engine) {
+				if queued {
+					// Recording the queued run is synchronous on the event loop. Hold
+					// that drain here so it cannot claim cleanup as soon as the manual
+					// worker commits the recovery rejection, before the owner edit.
+					e.SetOnRun(func(run domain.Run) {
+						if run.TaskID == shared.ID && run.JoinRole == "recovery" && run.Outcome == domain.OutcomeQueued {
+							close(recoveryQueued)
+							<-resumeDrain
+						}
+					})
+				}
 				if boundary == "worker" {
 					for range cap(e.sem) {
 						e.sem <- struct{}{}
@@ -92,6 +106,7 @@ func TestS145NoStartPublicationRetiresRejectedReservationBeforeCleanup(t *testin
 				}
 			}
 			defer func() { release(runner.manualRelease); release(publicationRelease); releaseCapacity() }()
+			defer release(resumeDrain)
 			e.SetOnJoinInstanceChanged(func(id string) {
 				instance, err := st.GetParallelJoinInstance(id)
 				if err != nil {
@@ -101,13 +116,7 @@ func TestS145NoStartPublicationRetiresRejectedReservationBeforeCleanup(t *testin
 				if instance.DefinitionID != join.ID || instance.RecoverySettlement != domain.JoinSettlementNotStarted || instance.CleanupSettlement != domain.JoinSettlementPending {
 					return
 				}
-				// Model a legitimate owner re-enable between the rejected follow-up and
-				// a concurrent cleanup drain. No old native execution remains here.
-				if err := st.SetTaskEnabled(shared.ID, true); err != nil {
-					callbackErrors <- err
-					return
-				}
-				e.drainCompletionDeliveries()
+				// Keep the rejection callback in flight while cleanup is admitted.
 				published <- struct{}{}
 				<-publicationRelease
 			})
@@ -123,14 +132,9 @@ func TestS145NoStartPublicationRetiresRejectedReservationBeforeCleanup(t *testin
 				}
 				e.dispatch(entry, e.clk.Now(), domain.TriggerManual)
 			} else {
-				if boundary == "queue" {
+				if queued {
 					e.dispatch(entry, e.clk.Now(), domain.TriggerManual)
-					waitFor(t, func() bool {
-						e.mu.Lock()
-						defer e.mu.Unlock()
-						pending, ok := e.queued[shared.ID]
-						return ok && pending.origin.joinRole == "recovery"
-					}, "recovery queued behind real native work")
+					recv(t, recoveryQueued, "recovery queued behind real native work")
 				}
 				shared.Enabled = false
 				shared.OverlapPolicy = domain.OverlapSkip
@@ -150,15 +154,34 @@ func TestS145NoStartPublicationRetiresRejectedReservationBeforeCleanup(t *testin
 			case <-time.After(5 * time.Second):
 				t.Fatal("rejected reservation did not publish its no-start disposition")
 			}
+			if boundary != "queue_disabled" {
+				if err := st.SetTaskEnabled(shared.ID, true); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if queued {
+				release(resumeDrain)
+			} else {
+				e.drainCompletionDeliveries()
+			}
 			waitFor(t, func() bool {
 				v, er := st.ListParallelJoinInstances(domain.ParallelJoinInstanceFilter{DefinitionID: join.ID})
 				return er == nil && len(v) == 1 && v[0].CleanupSettlement != domain.JoinSettlementPending
-			}, "re-enabled cleanup native result")
+			}, "cleanup settlement")
 			instances, err := st.ListParallelJoinInstances(domain.ParallelJoinInstanceFilter{DefinitionID: join.ID})
 			if err != nil || len(instances) != 1 {
 				t.Fatalf("instances=%+v err=%v", instances, err)
 			}
 			got := instances[0]
+			if got.RecoverySettlement != domain.JoinSettlementNotStarted || got.RecoveryRunID != "" {
+				t.Fatalf("expected rejected recovery: settlement=%s run=%q", got.RecoverySettlement, got.RecoveryRunID)
+			}
+			if boundary == "queue_disabled" {
+				if got.CleanupSettlement != domain.JoinSettlementNotStarted || got.CleanupRunID != "" || got.CleanupOutcome != "" || got.CleanupReason != "target task is disabled or inactive" {
+					t.Fatalf("disabled cleanup: settlement=%s run=%q outcome=%s reason=%q", got.CleanupSettlement, got.CleanupRunID, got.CleanupOutcome, got.CleanupReason)
+				}
+				return
+			}
 			wantOutcome := domain.OutcomeSuccess
 			if boundary == "unreserved_other_active" {
 				wantOutcome = domain.OutcomeSkipped
@@ -173,8 +196,12 @@ func TestS145NoStartPublicationRetiresRejectedReservationBeforeCleanup(t *testin
 					t.Fatalf("unreserved rejection retired genuine work: reservations=%d active=%t", count, active)
 				}
 			}
-			if got.RecoverySettlement != domain.JoinSettlementNotStarted || got.RecoveryRunID != "" || got.CleanupOutcome != wantOutcome || got.CleanupRunID == "" {
-				t.Fatalf("never-started predecessor blocked newly eligible cleanup: recovery settlement=%s run=%q cleanup settlement=%s outcome=%s reason=%q", got.RecoverySettlement, got.RecoveryRunID, got.CleanupSettlement, got.CleanupOutcome, got.CleanupReason)
+			if got.CleanupOutcome != wantOutcome || got.CleanupRunID == "" {
+				t.Fatalf("never-started predecessor blocked newly eligible cleanup: settlement=%s outcome=%s reason=%q", got.CleanupSettlement, got.CleanupOutcome, got.CleanupReason)
+			}
+			run, err := st.GetRun(got.CleanupRunID)
+			if err != nil || run.TaskID != shared.ID || run.JoinInstanceID != got.ID || run.JoinRole != "cleanup" || run.DeliveryID != got.CleanupDeliveryID || run.Outcome != wantOutcome {
+				t.Fatalf("cleanup run does not match its delivery: run=%+v err=%v", run, err)
 			}
 		})
 	}
