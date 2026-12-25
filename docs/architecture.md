@@ -49,19 +49,19 @@ Create, write, and rename notifications are hints when the final path resolves t
 
 The user-scoped database retains the recoverable key because the desktop can explicitly reveal and copy it after restart. Ordinary list and detail responses, live events, run history, logs, and errors omit the key. Create, rotate, and explicit reveal are the only disclosure operations.
 
-## Correlated parallel task joins (Unreleased S144)
+## Correlated parallel task joins (v2.1.0)
 
-Schema 25 extends the existing completion delivery mechanism with explicit entry-owned parallel blocks. A successful entry run atomically snapshots each matching definition and creates one durable delivery for every named branch slot. Distinct runtime invocation IDs prevent unrelated or repeated task references from satisfying one another. The final successful required contribution and unique target admission commit together. Existing ordinary completion chains remain independent relationships.
+The current schema 26 retains the entry-owned parallel blocks introduced in development schema 25. A successful entry run atomically snapshots each matching definition and creates one durable delivery for every named branch slot. Distinct runtime invocation IDs prevent unrelated or repeated task references from satisfying one another. The final successful required contribution and unique target admission commit together. Existing ordinary completion chains remain independent relationships.
 
 The engine reloads current delivery validity and task/group eligibility at initial dispatch, queue release and worker acquisition. A typed automatic-source projection includes join definitions and outstanding immutable snapshots, preserving owned old work after edits without overriding explicit disablement. Graph validation covers chains and joins together; portable version 3 replacement uses one projected mixed-relationship transaction and remaps native task identities. Runtime instances never enter portable documents.
 
 Definition edits affect future instances; deletion explicitly resolves decisions without erasing native results. Invalidation does not imply termination of already-started work. Restart recovers durable pending/claimed deliveries under the documented at-least-once external execution boundary. Read projections page and clip persisted branch evidence before transport; exact active metadata merges by immutable delivery identity, with durable terminal results authoritative. Thin CLI, desktop and MCP clients use the same identity-pinned authorization and audit contracts.
 
-This implements a bounded parallel/all-success workflow increment. The published v2.0.3 competitor matrix and historical review snapshots remain unchanged; neither a full visual workflow language nor deferred clustered scheduling is claimed.
+These workflows run on one daemon. Managing several daemons does not give them shared execution ownership or automatic failover.
 
 Join authoring uses a separate audited Manage configuration projection with full writable names and consistent branch pages. SQL omits task display labels at the source, while ordinary Observe/MCP/runtime reads retain their limits. The editor hydrates this projection before opening and uses sparse revision-checked updates; it never treats an observation prefix as complete editable state. Join-only strict JSON request budgets match the existing 2 MiB portable configuration boundary, without an unbounded transport mode or new name restriction.
 
-## Parallel recovery and cleanup (Unreleased S145)
+## Parallel recovery and cleanup (v2.1.0)
 
 Current schema 26 adds optional recovery and cleanup to the same immutable parallel instance. Each branch records actual success, failure, canceled, skipped or definitive not_started settlement. A blocked success decision alone is not settlement; queued work and live failed-cancellation feedback remain owned. The aggregate route is selected only after every owned branch settles.
 
@@ -71,4 +71,4 @@ One transaction creates at most one success-or-recovery delivery and one cleanup
 
 The combined causal graph uses ordinary chain edges and each join entry's potential owned destinations. Finite reuse of a task across branch/follow-up/cleanup roles does not create an artificial task self-cycle. Actual possible chain/join cascades back to their entry are rejected. Every new stage retains current initial/queue/worker eligibility, authority and overlap checks; edits remain future-only.
 
-The manifest advertises parallel-join-recovery alongside base parallel-joins. Portable v4 carries new routing configuration and remaps every reference, with required capabilities retained through preview/apply. Base-only joins still export v3. Current schema-26 reopen is supported; obsolete schema 25 is refused without conversion or automatic deletion. Source functionality remains distinct from public v2.0.3 and its preserved comparison snapshot.
+The manifest advertises parallel-join-recovery alongside base parallel-joins. Portable v4 carries new routing configuration and remaps every reference, with required capabilities retained through preview/apply. Base-only joins still export v3. Current schema-26 reopen is supported; obsolete schema 25 is refused without conversion or automatic deletion.

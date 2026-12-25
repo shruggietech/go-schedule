@@ -9,9 +9,7 @@ nav_order: 3
 **Applies to:** current source; see the release-status note below\
 **Source of truth:** `internal/cli/`, this document describes what the binary does. `specs/001-task-scheduler/contracts/cli.md` describes what it must do, and remains a specification artifact.
 
-> **Release status:** S107 additions are unreleased: explicit local IPC selection, complete authoring/preview, structured notification policies, operational views and headless preferences. Existing features retain their prior release availability; see [the changelog](https://github.com/shruggietech/go-schedule/blob/main/CHANGELOG.md) and the installed binary's help.
-
-S109's CLI contract corrections are also unreleased: parser/operand validation, independent webhook/daemon endpoints, complete failed-import status, contextual diagnostics, labeled lists and accurate credential/watcher responses. The descriptions below apply to current source.
+> **Version scope**: This reference describes v2.1.0. For earlier versions, see the installed binary’s help and [the changelog](https://github.com/shruggietech/go-schedule/blob/main/CHANGELOG.md).
 
 `gosched` is a thin client. With no target flags it talks to `goschedd` over protected local IPC, so existing scripts remain local and unchanged. A deliberate `--profile` or complete explicit remote selection uses the same command surface through the authenticated HTTPS allowlist.
 
@@ -37,7 +35,7 @@ Maintainers can evaluate the complete command inventory with the [unattended CLI
 - [`preferences`](#preferences)
 - [`cron`](#cron)
 - [`group`](#group)
-- [`join`](#join-unreleased-s144)
+- [`join`](#join-v210)
 - [`trigger`](#trigger)
 - [`watcher`](#watcher)
 - [`runs`](#runs)
@@ -456,7 +454,7 @@ The `SOURCE TASK` and `SOURCE RUN` columns identify the upstream completion for 
 
 S107 adds `runs active`, `runs get RUN_ID` and `runs --details`. Detail includes run/task IDs, lifecycle timestamps, captured output/truncation, start failure and source task/run/trigger/watcher correlations. Default history text and JSON arrays retain their formats. `--limit 0` preserves the existing daemon-default query behavior.
 
-### `runs cancel RUN_ID` (Unreleased S143)
+### `runs cancel RUN_ID` (v2.1.0)
 
 Request cancellation of one active execution on the selected daemon. Discover its exact Run ID with `gosched runs active`, then run `gosched runs cancel RUN_ID` (or add `--json`). Remote profiles use the same command and require Operate authority. Cancellation does not disable the task, remove its future schedule, or cancel other runs of that task.
 
@@ -464,7 +462,7 @@ A `requested` acknowledgement means the request was admitted, not that the proce
 
 A terminated canceled execution records `canceled`, its native exit result, captured output and timestamps. Cleanup that cannot be confirmed within five seconds becomes visibly unconfirmed while the daemon retains ownership and worker capacity; once genuinely reaped, it records `cancellation_failed`. Natural completion already observed by the daemon keeps its actual outcome. Cancellation outcomes do not trigger completion chains or change outbound failure/recovery streaks.
 
-The executor targets the run's own Windows job or Unix process group. Work that deliberately escapes that ownership (for example, an explicitly breakaway Windows child or a Unix child creating a separate session) is outside the owned cancellation target. Ordinary command, input, credentials and background-work behavior remain available. This capability is in S143 source and is not included in published v2.0.3 packages.
+The executor targets the run's own Windows job or Unix process group. Work that deliberately escapes that ownership (for example, an explicitly breakaway Windows child or a Unix child creating a separate session) is outside the owned cancellation target. Ordinary command, input, credentials and background-work behavior remain available.
 
 ## `trigger`
 
@@ -734,7 +732,7 @@ gosched preferences reset --scope all
 
 Appearance accepts `system`, `light` or `dark`. Popup conditions accept `failure`, `success` and `alert`; severities accept `info`, `warning` and `error`. Empty source-daemon filters include all registered schedulers. Omitted fields remain unchanged; invalid input leaves the document unchanged. Condition/severity lists remain nonempty even while delivery is disabled.
 
-The CLI and desktop share the current version-1 schema, defaults, validation and atomic persistence. The unreleased S128 source does not discover or import Fyne state and emits no transition fields. An absent document uses current defaults; an invalid document is refused without replacement. Concurrent writers coordinate scoped edits so an appearance change does not overwrite popup choices. Output identifies the user and file path; JSON contains `user`, `path` and `preferences`. Commands do not need a daemon, open the desktop, emit a popup or change daemon webhook policies. `reset --scope all` also repairs an unreadable preference document.
+The CLI and desktop share the current version-1 schema, defaults, validation and atomic persistence. The application does not discover or import Fyne state and emits no transition fields. An absent document uses current defaults; an invalid document is refused without replacement. Concurrent writers coordinate scoped edits so an appearance change does not overwrite popup choices. Output identifies the user and file path; JSON contains `user`, `path` and `preferences`. Commands do not need a daemon, open the desktop, emit a popup or change daemon webhook policies. `reset --scope all` also repairs an unreadable preference document.
 
 The saved desktop startup connection is separate:
 
@@ -754,7 +752,7 @@ Create and rotate accept `--smtp-auth-file PATH` or `--smtp-auth-file -` for bou
 
 See [Notifications](notifications.md#smtp-email-channels) for all settings, encryption choices, provider setup, retries and portable local-credential binding.
 
-## `join` (Unreleased S144)
+## `join` (v2.1.0)
 
 A parallel join starts its own named branch invocations after a successful entry run, then admits one target after every exact branch succeeds. It never combines unrelated latest task results. Create existing Prepare, Export A, Export B and Publish tasks first, then write a UTF-8 branch array:
 
@@ -777,11 +775,11 @@ gosched join rm JOIN_ID
 
 `instances` accepts `--entry-run`, `--state` (waiting, target_pending, recovery_pending, cleanup_pending, completed, blocked or resolved), `--limit` (1 through 1000) and nonnegative `--offset`. `instance` shows the exact entry, slot/invocation identities, native run outcomes, target admission and blocked/resolved reasons. Every command supports global `--json` and deliberate remote selection. Existing `runs cancel RUN_ID` cancels only that exact execution; it does not cancel sibling branches.
 
-Edits affect future entry executions. Deletion resolves outstanding decisions; already executing native work retains its actual final result. Failed, canceled, skipped or ineligible branches cannot satisfy a success join. Pending work is durable across restart, with the existing at-least-once external-command crash boundary. Version 3 portable bundles include definitions and remap task references, excluding instances, contributions, deliveries and run history. Older version 1 and version 2 documents remain readable. Public v2.0.3 does not include joins.
+Edits affect future entry executions. Deletion resolves outstanding decisions; already executing native work retains its actual final result. Failed, canceled, skipped or ineligible branches cannot satisfy a success join. Pending work is durable across restart, with the existing at-least-once external-command crash boundary. Version 3 portable bundles include definitions and remap task references, excluding instances, contributions, deliveries and run history. Older version 1 and version 2 documents remain readable.
 
 `join show` is an observation with every branch and bounded display text. Human output reports actual truncation; JSON retains `truncated_fields`. The complete writable configuration is available through the Manage authoring API used by the desktop. CLI updates send the fields or complete branch file explicitly supplied by the caller.
 
-## Parallel recovery and final cleanup (Unreleased S145)
+## Parallel recovery and final cleanup (v2.1.0)
 
 Add existing Recover and Cleanup task IDs to a parallel block:
 
@@ -798,6 +796,6 @@ The optional --recovery target defaults to the failure cause when --recovery-on 
 
 After every branch settles, all-success selects Publish; an unsuccessful aggregate selects Recover only if a configured cause matches. Cleanup waits for the chosen follow-up's terminal result or definitive no-start. If no follow-up is selected, cleanup can proceed after all branches settle. Human and JSON exact-instance views retain the selected route and separate success/recovery/cleanup identities, outcomes, settlement and reasons. Admission or a failed cancellation request does not establish native completion.
 
-These fields require the selected daemon's parallel-join-recovery capability; compatible base-only targets remain usable. Portable export uses version 4 when routing options require it and version 3 for unchanged base-only joins. New references are remapped and explicit [] is retained, while all runtime state stays outside the document. Current source uses schema 26 and refuses obsolete state non-mutatingly. Public v2.0.3 remains unchanged.
+These fields require the selected daemon's parallel-join-recovery capability; compatible base-only targets remain usable. Portable export uses version 4 when routing options require it and version 3 for unchanged base-only joins. New references are remapped and explicit [] is retained, while all runtime state stays outside the document. Current source uses schema 26 and refuses obsolete state non-mutatingly.
 
 Join human-output write failures return nonzero while retaining their output-error cause. A mutation may already have completed before its response could be printed; inspect current state before deliberately retrying it. Commands never replay an accepted mutation because printing failed.

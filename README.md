@@ -16,10 +16,13 @@ Schedule scripts, react to files and external events, and connect dependent jobs
 
 **Windows, Linux and macOS.** [Documentation](https://go-schedule.io/docs/) | [Latest release](https://github.com/shruggietech/go-schedule/releases/latest) | [Changelog](CHANGELOG.md) | [Compare capabilities](https://go-schedule.io/compare/)
 
+> **Before installing v2.1.0**: The daemon requires schema 26. It refuses older stores, including v2.0.3 schema 24, without converting or deleting them. Preserve existing data and use a new empty data directory for a fresh start. See [storage and reset guidance](docs/install.md#current-state-and-explicit-reset).
+
 ## What you can do
 
 - Write readable schedules such as `weekdays at 09:00` or supported cron such as `0 9 * * 1-5`, with explicit timezone, DST, missed-date, catch-up and overlap policies.
 - Start tasks from schedules, daemon startup, file changes, external triggers or another task's success/failure.
+- In v2.1.0, cancel one active run by ID or run branches in parallel with a success target, optional recovery and final cleanup.
 - Group related tasks and inspect upcoming work, execution history, output and diagnostics.
 - Manage explicitly enrolled independent daemons, search across systems and move portable configuration.
 - Integrate through webhooks, the JSON API and optional permission-controlled MCP access.
@@ -45,10 +48,10 @@ After installation, check the daemon:
 gosched health
 ```
 
-Current public packages are [v2.0.3](https://github.com/shruggietech/go-schedule/releases/tag/v2.0.3); use the [latest published release](https://github.com/shruggietech/go-schedule/releases/latest) to identify available downloads. The output below illustrates this published maintenance version. An installed daemon reports its own package version.
+Use the [latest published release](https://github.com/shruggietech/go-schedule/releases/latest) for downloads. The example shows v2.1.0. An installed daemon reports its own version.
 
 ```text
-daemon ok (version v2.0.3)
+daemon ok (version v2.1.0)
 ```
 
 Follow [Your first useful task](docs/first-task.md) for a complete Windows/Linux/macOS file-snapshot example: supplied script and input, immediate execution, exact run/output inspection, an explained failure and same-task recovery. Run-now acknowledgement is separate from completed work.

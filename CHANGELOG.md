@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-25
+
+**Storage compatibility**: v2.1.0 requires schema 26. Earlier stores, including v2.0.3 schema 24, are refused without migration or automatic deletion. Preserve existing data before switching and use a separate empty data directory for a new daemon identity.
+
 ### Added
 
 - Cancel an exact active Run ID through local/remote API, CLI, controlled MCP and desktop Activity. Retain actual native exit/output, distinguish requested from terminated or unconfirmed cleanup, keep unreaped work owned, and preserve task scheduling and other concurrent executions (S143, #465).
@@ -40,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Build with Go 1.27, Wails 2.17.2 and SQLite 1.63.0. Refresh desktop and site dependencies, handle Linux tray initialization failures and report unexpected shutdown errors (#505). Correct the cancellation and cleanup test ordering (#493, #504).
 - Reconcile current README, first-task, installation, desktop and website discovery with public v2.0.3, including the corrected Windows version identity. Preserve tagged release notes, comparison/review and earlier release bytes (S142, #462).
 
 ## [2.0.3] - 2026-11-09
