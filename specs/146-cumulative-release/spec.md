@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-25
 
-**Status**: In Progress
+**Status**: Implemented
 
-**Delivery**: [Release source](delivery.md) and [verification](verification.md) for #508.
+**Delivery**: PR #509, commit 65216e9, [public v2.1.0 and discovery source](delivery.md) and [verification](verification.md) for #508.
 
 **Issue**: [#508](https://github.com/shruggietech/go-schedule/issues/508)
 
