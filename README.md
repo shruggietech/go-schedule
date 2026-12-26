@@ -48,7 +48,7 @@ After installation, check the daemon:
 gosched health
 ```
 
-Use the [latest published release](https://github.com/shruggietech/go-schedule/releases/latest) for downloads. The example shows v2.1.0. An installed daemon reports its own version.
+Current public packages are [v2.1.0](https://github.com/shruggietech/go-schedule/releases/tag/v2.1.0). Use the [latest published release](https://github.com/shruggietech/go-schedule/releases/latest) for downloads. An installed daemon reports its own version.
 
 ```text
 daemon ok (version v2.1.0)
