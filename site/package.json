@@ -27,7 +27,7 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "fumadocs-mdx": "15.4.10",
+    "fumadocs-mdx": "16.1.7",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2"
   }
